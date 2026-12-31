@@ -25,6 +25,18 @@ jobs:
           fi
           rm -rf extracted_v2
           unzip -o ap4-v2-android-project.zip -d extracted_v2
+          AIDL=$(find extracted_v2 -name "IMouseService.aidl" | head -n 1)
+          cat > "$AIDL" << 'EOF'
+          package com.ap4.ds4tablet.shizuku;
+
+          interface IMouseService {
+              void destroy() = 16777114;
+              void setLeftButton(boolean down) = 1;
+              void clickRightButton() = 2;
+              void clickLeftButton() = 3;
+              boolean isReady() = 4;
+          }
+          EOF
           SETTINGS=$(find extracted_v2 -name "settings.gradle.kts" | head -n 1)
           cd "$(dirname "$SETTINGS")"
           gradle assembleDebug --no-daemon
