@@ -16,28 +16,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - name: Locate project and build APK
+      - name: Unzip and build V2 APK
         run: |
-          if [ ! -f settings.gradle.kts ]; then
-            ZIP=$(find . -maxdepth 3 -name "*.zip" | head -n 1)
-            if [ -n "$ZIP" ]; then
-              echo "Unzipping $ZIP"
-              unzip -o "$ZIP" -d extracted
-            fi
-          fi
-          SETTINGS=$(find . -name "settings.gradle.kts" | head -n 1)
-          if [ -z "$SETTINGS" ]; then
-            echo "ERROR: Could not find settings.gradle.kts anywhere in repo!"
-            find . -maxdepth 4
+          if [ ! -f ap4-v2-android-project.zip ]; then
+            echo "ERROR: ap4-v2-android-project.zip not found!"
+            ls -la
             exit 1
           fi
-          PROJECT_DIR=$(dirname "$SETTINGS")
-          echo "Found Gradle project at: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
+          rm -rf extracted_v2
+          unzip -o ap4-v2-android-project.zip -d extracted_v2
+          SETTINGS=$(find extracted_v2 -name "settings.gradle.kts" | head -n 1)
+          cd "$(dirname "$SETTINGS")"
           gradle assembleDebug --no-daemon
           APK=$(find . -path "*/outputs/apk/debug/app-debug.apk" | head -n 1)
           cp "$APK" "$GITHUB_WORKSPACE/app-debug.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: ap4-v1-debug-apk
+          name: ap4-v2-debug-apk
           path: app-debug.apk
